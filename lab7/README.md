@@ -1,6 +1,6 @@
 # Лабораторная №7: воспроизведение проверочного примера
 
-Это первая часть работы — пример CI/CD до индивидуального задания с MedTracker.
+Здесь описан проверочный пример методички. Основное задание с существующим Django-проектом MedTracker выполнено отдельно: [файлы и команды воспроизведения](medtracker/README.md). Общий отчёт содержит обе части работы.
 Все команды ниже выполняются в Bash на Debian ВМ под обычным пользователем `murlock`;
 команды с `sudo` требуют его пароля. Установка runner создаёт двух пользователей,
 добавляет их в группу `docker` и устанавливает службы с автозапуском.
@@ -253,3 +253,17 @@ sudo env DEPLOY_ENV=prod APP_PORT=8072 docker compose -f lab7/compose.yml down
 был отменён вручную при зависшем скачивании базового образа. У него статус
 `Cancelled`, а не `Failure`. После закрепления nginx по digest и подготовки кэша
 проверочный цикл успешно выполнен. Отменённый запуск сохранён в истории.
+
+## 9. Основное задание с MedTracker
+
+Исходный проект: `lab2/medtracker`. Конфигурации доставки: `lab7/medtracker`.
+Workflow: `.github/workflows/lab7-medtracker.yml`. Подробности — в [инструкции основной части](medtracker/README.md).
+
+Проверены сборка, 32 теста на PostgreSQL 17, доставка изменения dev → PR → main, вход пользователя и сохранность созданного до обновления анализа.
+
+- [Исходная main](https://github.com/Murlocki/labs/actions/runs/46281472751) — Success.
+- [Изменение в dev](https://github.com/Murlocki/labs/actions/runs/46281678682) — Success.
+- [Тесты Pull Request №2](https://github.com/Murlocki/labs/actions/runs/46281886544) — Success.
+- [Доставка обновлённой main](https://github.com/Murlocki/labs/actions/runs/46281987742) — Success.
+
+Стенды: http://192.168.1.7:8087/accounts/login/ (dev), http://192.168.1.7:8088/accounts/login/ (main).

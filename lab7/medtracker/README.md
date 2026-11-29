@@ -40,8 +40,8 @@ digest; при отсутствии локального кэша Docker заг�
 bash lab7/medtracker/run.sh check
 # Выполнять от пользователя с доступом к Docker.
 # Следующие команды вручную создают/обновляют отдельные стенды:
-bash lab7/medtracker/run.sh dev
-bash lab7/medtracker/run.sh prod
+sudo -u lab7-dev -H bash lab7/medtracker/run.sh dev
+sudo -u lab7-deploy -H bash lab7/medtracker/run.sh prod
 ```
 
 Основная демонстрация выполняется через Actions:
@@ -84,3 +84,12 @@ docker logs lab7-medtracker-prod-web-1 --tail 40
 поэтому постоянные стенды следует обслуживать от тех же пользователей runner:
 `lab7-dev` и `lab7-deploy`. Не удаляйте их `.env` при существующих томах PostgreSQL.
 Обновление контейнера не удаляет том с пользователями и анализами.
+
+## Проверенные результаты
+
+[Pull Request №2](https://github.com/Murlocki/labs/pull/2) слит после успешных тестов.
+
+- [Исходная main](https://github.com/Murlocki/labs/actions/runs/46281472751) — Success.
+- [Ветка dev](https://github.com/Murlocki/labs/actions/runs/46281678682) — Success.
+- [Pull Request](https://github.com/Murlocki/labs/actions/runs/46281886544) — Success.
+- [Обновлённая main](https://github.com/Murlocki/labs/actions/runs/46281987742) — Success.
