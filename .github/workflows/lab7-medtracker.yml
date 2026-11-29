@@ -1,0 +1,44 @@
+name: LAB7 - MedTracker CI/CD
+on:
+  push:
+    branches: [main, dev]
+    paths: [lab2/medtracker/**, lab7/medtracker/**, .github/workflows/lab7-medtracker.yml]
+  pull_request:
+    branches: [main]
+    paths: [lab2/medtracker/**, lab7/medtracker/**, .github/workflows/lab7-medtracker.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lab7-medtracker-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    name: Django tests - PostgreSQL 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build current source, check migrations and run tests
+        run: bash lab7/medtracker/run.sh check
+  release:
+    name: Deploy MedTracker - ${{ github.ref_name }}
+    needs: check
+    if: >-
+      github.repository == 'Murlocki/labs' &&
+      github.actor == github.repository_owner &&
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    runs-on: [self-hosted, Linux, X64, lab7, '${{ github.ref_name == ''main'' && ''deployrunner'' || ''devrunner'' }}']
+    timeout-minutes: 15
+    environment:
+      name: medtracker-${{ github.ref_name }}
+      url: http://192.168.1.7:${{ github.ref_name == 'main' && '8088' || '8087' }}/accounts/login/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Deliver app, migrate database and verify HTTP and revision
+        run: bash lab7/medtracker/run.sh "${{ github.ref_name == 'main' && 'prod' || 'dev' }}"
