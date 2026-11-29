@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 cd "$(dirname "$0")/../.."
-bash -n lab7/scripts/deploy.sh
+for script in lab7/scripts/*.sh; do
+  bash -n "$script"
+done
 docker compose -f lab7/compose.yml config --quiet
 python3 - <<'PY'
 from html.parser import HTMLParser
