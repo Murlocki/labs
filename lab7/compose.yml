@@ -1,0 +1,10 @@
+name: lab7-${DEPLOY_ENV:-check}
+services:
+  web:
+    build:
+      context: ./example
+      args:
+        BUILD_SHA: ${BUILD_SHA:-local}
+    ports:
+      - "${APP_PORT:-8071}:80"
+    restart: unless-stopped

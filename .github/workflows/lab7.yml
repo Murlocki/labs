@@ -1,0 +1,71 @@
+name: LAB7 - CI/CD example
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - lab7/example/**
+      - lab7/scripts/**
+      - lab7/compose.yml
+      - .github/workflows/lab7.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - lab7/example/**
+      - lab7/scripts/**
+      - lab7/compose.yml
+      - .github/workflows/lab7.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lab7-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    name: Validate example
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate HTML and Compose
+        run: bash lab7/scripts/validate.sh
+  test:
+    name: Test environment - devrunner
+    needs: check
+    if: >-
+      github.repository == 'Murlocki/labs' &&
+      github.actor == github.repository_owner &&
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/dev'
+    runs-on: [self-hosted, Linux, X64, lab7, devrunner]
+    timeout-minutes: 10
+    environment:
+      name: lab7-development
+      url: http://192.168.1.7:8071/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, deploy and verify test version
+        run: bash lab7/scripts/deploy.sh dev
+  deploy:
+    name: Production environment - deployrunner
+    needs: check
+    if: >-
+      github.repository == 'Murlocki/labs' &&
+      github.actor == github.repository_owner &&
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64, lab7, deployrunner]
+    timeout-minutes: 10
+    environment:
+      name: lab7-production
+      url: http://192.168.1.7:8072/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, deploy and verify production version
+        run: bash lab7/scripts/deploy.sh prod
