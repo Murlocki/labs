@@ -1,0 +1,39 @@
+name: lab7-medtracker-${DEPLOY_ENV:?Set DEPLOY_ENV}
+services:
+  db:
+    image: postgres:17-alpine@sha256:4717f90960a225c2d1c5dac50508c401230f693ff626e06e84e6db0a68ded508
+    environment:
+      POSTGRES_DB: medtracker
+      POSTGRES_USER: medtracker
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Use run.sh}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U medtracker -d medtracker']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  web:
+    build:
+      context: ../..
+      dockerfile: lab7/medtracker/Dockerfile
+      args:
+        BUILD_SHA: ${BUILD_SHA:?Set BUILD_SHA}
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Use run.sh}
+      DEBUG: 'true'
+      ALLOWED_HOSTS: localhost,127.0.0.1,192.168.1.7,testserver
+      DB_NAME: medtracker
+      DB_USER: medtracker
+      DB_PASSWORD: ${DB_PASSWORD:?Use run.sh}
+      DB_HOST: db
+      DB_PORT: '5432'
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '${APP_PORT:-8087}:8000'
+    restart: unless-stopped
+volumes:
+  database:

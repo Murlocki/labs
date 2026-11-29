@@ -1,0 +1,12 @@
+**
+!lab2/
+!lab2/medtracker/
+!lab2/medtracker/manage.py
+!lab2/medtracker/requirements.txt
+!lab2/medtracker/medtracker/**
+!lab2/medtracker/analyses/**
+**/__pycache__/
+**/*.pyc
+**/.env
+**/.env.*
+**/db.sqlite3
