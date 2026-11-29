@@ -230,3 +230,26 @@ sudo env DEPLOY_ENV=prod APP_PORT=8072 docker compose -f lab7/compose.yml down
 
 Адреса на нашей ВМ: `http://192.168.1.7:8071/` и `http://192.168.1.7:8072/`.
 Если ВМ получила другой IP, используйте его в браузере и обновите ссылки в workflow и `deploy.sh`.
+
+## 8. Как читать статусы Actions
+
+`Success` — задание прошло. Серый `Skipped` — задание не запускалось, потому что
+условие `if` не соответствует событию или ветке. Это ожидаемая работа конфигурации:
+
+| Событие | check | test / devrunner | deploy / deployrunner |
+|---|---|---|---|
+| Push в `dev` | выполняется | выполняется | пропускается |
+| Push в `main` | выполняется | пропускается | выполняется |
+| Pull Request в `main` | выполняется | пропускается | пропускается |
+
+Проверенные результаты:
+
+- [Исходная main](https://github.com/Murlocki/labs/actions/runs/46273979763) — Success.
+- [Тестовая dev](https://github.com/Murlocki/labs/actions/runs/46274207952) — Success.
+- [Проверка PR](https://github.com/Murlocki/labs/actions/runs/46274315782) — Success.
+- [Main после слияния](https://github.com/Murlocki/labs/actions/runs/46274573752) — Success.
+
+Первый технический запуск [46273716907](https://github.com/Murlocki/labs/actions/runs/46273716907)
+был отменён вручную при зависшем скачивании базового образа. У него статус
+`Cancelled`, а не `Failure`. После закрепления nginx по digest и подготовки кэша
+проверочный цикл успешно выполнен. Отменённый запуск сохранён в истории.
