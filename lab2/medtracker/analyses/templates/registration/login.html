@@ -2,7 +2,7 @@
 {% block title %}Вход{% endblock %}
 {% block content %}
 <section class="card card--narrow">
-  <h1>Вход в MedTracker</h1>
+  <h1>Требуется авторизация в MedTracker</h1>
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "analyses/_form_fields.html" %}
